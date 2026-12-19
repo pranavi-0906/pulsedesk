@@ -208,10 +208,17 @@ nav a[aria-current] {
 .primary:hover {
   background: #00685f;
 }
-#register {
+.queue-actions {
+  display: flex;
+  gap: 12px;
+}
+.queue-actions button {
   padding: 0 20px;
   height: 46px;
   font-size: 15px;
+}
+#download {
+  color: var(--teal);
 }
 .summary {
   display: grid;
@@ -843,9 +850,17 @@ li:first-child {
     flex-direction: column;
     gap: 16px;
   }
-  #register {
+  .queue-actions {
     width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .queue-actions button {
     height: 43px;
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 14px;
   }
   .date {
     margin-top: 4px;
@@ -991,10 +1006,8 @@ li:first-child {
     font-size: 12px;
   }
 }
-.demo-note {
-  padding: 8px 4%;
-  text-align: center;
-  font-size: 13px;
-  color: #275e5b;
-  background: #e3f7f2;
+@media (max-width: 360px) {
+  .queue-actions {
+    grid-template-columns: 1fr;
+  }
 }

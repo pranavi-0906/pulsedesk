@@ -10,6 +10,30 @@ let busy = false,
   timer;
 const form = $('#form');
 const search = $('#search');
+const download = $('#download');
+
+// Export the full queue, independent of the current search and status filter.
+download.onclick = () => {
+  const appointments = rows.map(
+    ({ tokenNumber, name, mobile, status, createdAt, calledAt, completedAt }) => ({
+      appointmentNumber: ticket(tokenNumber),
+      name,
+      mobile,
+      status,
+      createdAt,
+      calledAt: calledAt ?? null,
+      completedAt: completedAt ?? null,
+    })
+  );
+  const file = new Blob([JSON.stringify(appointments, null, 2) + '\n'], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'appointments.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
 
 function toast(message) {
   clearTimeout(timer);
@@ -23,6 +47,7 @@ function toast(message) {
 async function save(method, row, body, message) {
   if (busy) return;
   busy = true;
+  download.disabled = true;
   $('#save').disabled = true;
   try {
     const response = await change(method, row?.id, body);
@@ -41,6 +66,7 @@ async function save(method, row, body, message) {
     else toast(error);
   } finally {
     busy = false;
+    download.disabled = !rows.length;
     $('#save').disabled = false;
   }
 }
@@ -199,6 +225,7 @@ search.oninput = renderTable;
 
 connect('desk', (data) => {
   rows = data.rows;
+  download.disabled = busy || !rows.length;
   active = rows.find((row) => row.status === 'Called');
   const waiting = rows.filter((row) => row.status === 'Waiting');
   next = waiting[0];

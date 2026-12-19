@@ -27,7 +27,12 @@
           <h1>Appointment queue</h1>
           <div class="date"><i data-icon="calendar"></i><span id="date"></span></div>
         </div>
-        <button class="primary" id="register"><i data-icon="plus"></i>Register patient</button>
+        <div class="queue-actions">
+          <button id="download" title="Download all appointments in this queue" disabled>
+            <i data-icon="download"></i>Download JSON
+          </button>
+          <button class="primary" id="register"><i data-icon="plus"></i>Register patient</button>
+        </div>
       </div>
       <section class="summary" aria-label="Queue summary">
         <div class="serving banner">

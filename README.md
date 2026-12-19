@@ -1,5 +1,7 @@
 # PulseDesk
 
+[Open the live dashboard](https://pulsedesk-appointment-queue.vercel.app)
+
 PulseDesk runs a single appointment queue. Staff register a patient, call a number and mark the visit complete. Waiting-room screens receive live updates and can play a two-note chime. The app starts with an empty queue.
 
 ## Run locally
@@ -23,6 +25,12 @@ The local server is for demonstration only. Use fictional patients only. The sta
 4. Select **Call again** to repeat the chime. Refresh the display to recover the active visit. Enable sound again after a reload if needed.
 5. Select **Complete**. The display clears the name and shows the latest completed number. Calling another person during a visit asks for confirmation before completing the current visit.
 6. Use search, the status filters and the **…** menu to find a visit, edit details, return a patient to waiting or remove a record. Complete or return an active call before removing it.
+
+## Download appointments
+
+The dashboard saves each change automatically. Click **Download JSON** beside **Register patient** to save a copy named `appointments.json`. This exports all appointments in your current queue, including completed visits, regardless of the search or status filter. Removed records are excluded. The button becomes available after the first registration.
+
+Each entry contains the displayed appointment number, name, mobile number, status and UTC timestamps for registration, calling and completion. Missing timestamps are `null`. The file contains contact details. Keep it private and out of version control. The waiting-room display has no download control.
 
 ## Hosting on Vercel
 

@@ -8,9 +8,6 @@ let key,
   room,
   timer,
   refreshId = 0;
-const notice = document.createElement('p');
-notice.className = 'demo-note';
-document.querySelector('header').after(notice);
 
 function staffKey() {
   let value = localStorage.getItem('pulse.key');
@@ -42,12 +39,6 @@ function show(data) {
   if (view === 'desk') {
     room = data.room;
     document.querySelector('nav a[target]').href = local ? '/display' : '/display#' + room;
-    notice.textContent = local
-      ? 'Demo · Use fictional details. This queue is saved in this browser only.'
-      : 'Demo · Use fictional details. Open Waiting room to share a display-only link.';
-  } else {
-    notice.hidden = !local;
-    notice.textContent = 'Demo · Open the queue and display in the same browser.';
   }
   live.classList.add('online');
   live.textContent = 'Live';
@@ -93,7 +84,11 @@ export async function connect(target, listener) {
     await refresh();
   } catch {
     live.textContent = 'Offline';
-    notice.textContent = 'Allow site storage to use this demo.';
+    const notice = document.createElement('p');
+    notice.className = 'error';
+    notice.setAttribute('role', 'alert');
+    notice.textContent = 'Allow site storage and reload to open the queue.';
+    document.querySelector('main').prepend(notice);
   }
 }
 
