@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Waiting room · PulseDesk</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/display.js"></script>
+  </head>
+  <body class="display">
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="/mark.svg" alt="" />PulseDesk</div>
+        <div class="live" role="status">Connecting</div>
+        <time id="time"></time>
+      </div>
+    </header>
+    <main class="wrap board">
+      <section class="banner" aria-live="polite" aria-atomic="true">
+        <h1 class="eyebrow"><i data-icon="radio"></i><span id="label">Now serving</span></h1>
+        <strong id="ticket">—</strong>
+        <div id="name">Please wait</div>
+        <p id="instruction"></p>
+      </section>
+      <section class="panel upcoming">
+        <h2><i data-icon="clock"></i>Up next</h2>
+        <ol id="upcoming"></ol>
+        <p id="none">No patients waiting</p>
+        <div class="last" hidden><i data-icon="checked"></i><span id="last"></span></div>
+      </section>
+      <div class="bottom">
+        <span id="date"></span>
+        <div class="controls">
+          <button id="sound" aria-pressed="false"><i data-icon="mute"></i>Enable sound</button>
+          <button id="fullscreen" aria-label="Enter full screen" title="Full screen">
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

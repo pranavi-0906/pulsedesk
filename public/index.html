@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Appointment queue · PulseDesk</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/desk.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="/mark.svg" alt="" />PulseDesk</div>
+        <nav>
+          <a href="/" aria-current="page"><i data-icon="list"></i>Queue</a>
+          <a href="/display" target="_blank" rel="noopener"
+            ><i data-icon="screen"></i>Waiting room<i data-icon="external"></i
+          ></a>
+        </nav>
+        <div class="live" role="status">Connecting</div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <div>
+          <h1>Appointment queue</h1>
+          <div class="date"><i data-icon="calendar"></i><span id="date"></span></div>
+        </div>
+        <button class="primary" id="register"><i data-icon="plus"></i>Register patient</button>
+      </div>
+      <section class="summary" aria-label="Queue summary">
+        <div class="serving banner">
+          <div class="eyebrow"><i data-icon="radio"></i>Now serving</div>
+          <div class="patient" aria-live="polite">
+            <strong id="token">—</strong><span id="patient">No active call</span>
+          </div>
+          <div class="controls" id="active" hidden>
+            <button id="complete"><i data-icon="check"></i>Complete</button>
+            <button id="recall" class="ghost"><i data-icon="speaker"></i>Call again</button>
+          </div>
+          <p id="hint">Register a patient to start the queue.</p>
+        </div>
+        <div class="panel totals">
+          <div class="counts">
+            <div>
+              <i data-icon="clock"></i>
+              <div><span>Waiting</span><b id="waiting">0</b></div>
+            </div>
+            <div>
+              <i data-icon="checked"></i>
+              <div><span>Completed</span><b id="completed">0</b></div>
+            </div>
+          </div>
+          <button class="secondary" id="next" disabled>
+            <i data-icon="speaker"></i>Call next<span id="next-token"></span><i data-icon="arrow"></i>
+          </button>
+        </div>
+      </section>
+      <section class="panel roster" aria-label="Appointments">
+        <div class="toolbar">
+          <div class="filters" aria-label="Filter by status" role="group">
+            <button aria-pressed="true" data-filter="All">All<span id="count">0</span></button>
+            <button aria-pressed="false" data-filter="Waiting">Waiting</button>
+            <button aria-pressed="false" data-filter="Called">Called</button>
+            <button aria-pressed="false" data-filter="Completed">Completed</button>
+          </div>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              type="search"
+              id="search"
+              placeholder="Search patients or numbers"
+              aria-label="Search patients or numbers"
+          /></label>
+        </div>
+        <table aria-label="Registered appointments">
+          <thead>
+            <tr>
+              <th>Number</th>
+              <th>Patient name</th>
+              <th>Mobile number</th>
+              <th>Registered</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty">
+          <i data-icon="list"></i>
+          <h2 id="empty-title">Connecting to the queue…</h2>
+          <p id="empty-copy"></p>
+        </div>
+      </section>
+    </main>
+    <dialog id="editor" aria-labelledby="form-title">
+      <form id="form" autocomplete="off">
+        <h2 id="form-title">Register patient</h2>
+        <label
+          >Patient name<input name="name" maxlength="80" required autofocus placeholder="Full name"
+        /></label>
+        <label
+          >Mobile number<input
+            name="mobile"
+            type="tel"
+            maxlength="25"
+            required
+            placeholder="7 to 15 digits"
+        /></label>
+        <p class="error" role="alert"></p>
+        <div class="footer">
+          <button type="button" data-close>Cancel</button
+          ><button class="primary" id="save">Register patient</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="options" aria-labelledby="details">
+      <h2 id="details"></h2>
+      <div class="options">
+        <button id="edit"><i data-icon="edit"></i>Edit patient</button>
+        <button id="return"><i data-icon="undo"></i>Return to waiting</button>
+        <button id="remove" class="danger"><i data-icon="trash"></i>Remove appointment</button>
+        <button data-close>Close</button>
+      </div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <h2 id="confirm-title"></h2>
+      <p id="question"></p>
+      <div class="footer">
+        <button data-close>Cancel</button><button class="primary" id="accept"></button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

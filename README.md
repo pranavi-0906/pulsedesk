@@ -1,0 +1,78 @@
+# PulseDesk
+
+PulseDesk runs a single appointment queue. Staff register a patient, call a number and mark the visit complete. Waiting-room screens receive live updates and can play a two-note chime. The app starts with an empty queue.
+
+## Run locally
+
+Use Node.js 20 or later and npm. From the project directory, run
+
+```sh
+npm ci
+npm start
+```
+
+Open the [doctor dashboard](http://127.0.0.1:3000/) and select **Waiting room** to open the [display](http://127.0.0.1:3000/display) in another tab. Use additional tabs for more screens. No build step, database or external API key is needed. Stop the server with Ctrl+C.
+
+This is a local demonstration. Use fictional patients only. The staff interface has no login, anyone who can reach the server can access its staff API, and data is stored in plain text. Keep the default loopback binding for local use.
+
+## Try a visit
+
+1. On the display, click **Enable sound** to allow audio. A test chime plays. You can also switch to full screen.
+2. On the dashboard, select **Register patient**. Try `Ana Rao` and `+1 202 555 0103`. Enter a name up to 80 characters and a mobile number with 7–15 digits.
+3. Register a second patient. Select **Call next** for the earliest waiting number or **Call** on a specific row. The display shows the current name and number. It lists up to four upcoming numbers without names.
+4. Select **Call again** to repeat the chime. Refresh the display to recover the active visit. Enable sound again after a reload if needed.
+5. Select **Complete**. The display clears the name and shows the latest completed number. Calling another person during a visit asks for confirmation before completing the current visit.
+6. Use search, the status filters and the **…** menu to find a visit, edit details, return a patient to waiting or remove a record. Complete or return an active call before removing it.
+
+## Screenshots
+
+Both screenshots use fictional data.
+
+### Registration and doctor dashboard
+
+![Doctor dashboard showing one active visit, five waiting and two completed](screenshots/doctor.png)
+
+### Waiting-room display
+
+![Waiting room serving A003 with four upcoming appointment numbers](screenshots/display.png)
+
+## Architecture
+
+- **server.js** uses Node's HTTP server for the two pages, a fixed list of static files and the JSON API. It upgrades WebSocket connections on `/live/desk` and `/live/display`. Each connection starts with the latest snapshot. The server broadcasts again after each successful change.
+- **queue.js** validates input and uses one KeshavSoft store bound to `appointments`. It serializes the status check, write, read and broadcast. Each registration gets a UUID plus the library's sequential token and timestamp. The browser renders token 1 as A001. Two registrations in the same millisecond still have separate IDs.
+- **public/** contains plain HTML, CSS and JavaScript. The desk sends HTTP mutations, and both pages render WebSocket snapshots. The display receives only the current name, number, status and call ID, upcoming numbers and latest completed number and status. A changed call ID triggers Web Audio after sound is enabled. Each display reconnects automatically. A refresh or unrelated registration does not replay the current call.
+- **data/appointments.json** is created on the first registration and reloaded at startup. Removing a record replaces it with its ID, token number and a deletion flag. This erases patient details and prevents number reuse. Numbers continue across restarts. The data file is ignored by Git. Use one Node process per file. This small-file store rewrites the array on changes and has no cross-process locking.
+
+### HTTP API
+
+Send request bodies as JSON with the `Content-Type` header set to `application/json`.
+
+| Method and path | Purpose |
+| --- | --- |
+| GET /api/appointments | Fetch all current staff records. |
+| POST /api/appointments | Register with `name` and `mobile`. Returns the created record with HTTP 201. |
+| PATCH /api/appointments/:id | Edit both contact fields or send `status` as Waiting, Called or Completed. |
+| DELETE /api/appointments/:id | Remove a waiting or completed record. |
+| GET /api/display | Inspect the reduced waiting-room snapshot. |
+
+For a recall or handoff, the desk sends the current appointment's ID as `previousId` with the Called request. A stale request gets HTTP 409. On a handoff, one `updateMany` operation completes the prior visit and marks the selected visit Called.
+
+## Libraries and references
+
+| Source | How PulseDesk uses it |
+| --- | --- |
+| [KeshavSoft json-file-operations-store](https://github.com/keshavsoft/json-file-operations-store) · npm 3.0.0 | Configures the JSON data directory and exposes readAll, appendWithTSToken, updateById, updateMany and replaceById. |
+| [KeshavSoft read](https://github.com/keshavsoft/json-file-operations-read), [create](https://github.com/keshavsoft/json-file-operations-create), [update](https://github.com/keshavsoft/json-file-operations-update), [delete](https://github.com/keshavsoft/json-file-operations-delete) | The store installs these modules transitively. The first three perform the file operations above. Physical deletion is unused so issued numbers stay reserved. |
+| [KeshavSoft ws-primitive-bindings](https://github.com/keshavsoft/ws-primitive-bindings/blob/1fde741aa49a66f0380f89b2930132b013048e3b/docs/dist/v1/min.js) · v1.0.0 | The browser bundle is included locally in public/vendor/ws-bindings.js. Its bindWs function routes state messages and disconnects to the handlers in common.js. |
+| [KeshavSoft json-file-crud](https://github.com/keshavsoft/json-file-crud) | Reference for configuring a reusable store and binding a named resource. |
+| [ws](https://github.com/websockets/ws) · npm 8.23.4 | Provides the Node WebSocket server, HTTP upgrade handling, ping and pong. The KeshavSoft bindings handle browser events. |
+| [DM Sans](https://github.com/googlefonts/dm-fonts) | Locally served variable font from Fontsource. The SIL Open Font License is included in public/vendor. |
+
+## Tests and troubleshooting
+
+Run `npm test` to start isolated HTTP servers and WebSocket clients against temporary directories. The tests cover parallel registrations, restart recovery, invalid input, editing, removal, two displays, repeated calls, stale actions and the single-active-visit rule. They do not touch your queue.
+
+- If port 3000 is in use, set the `PORT` environment variable before starting. Use the same port on both screens. The optional `DATA_DIR` variable selects a different writable folder. The default `HOST` is 127.0.0.1.
+- If a screen says **Reconnecting**, verify that the server is running and any reverse proxy forwards WebSocket upgrades. Check the browser Network panel for a 101 response on the live connection.
+- If the queue loads but there is no audio, click **Enable sound** on that display and check the tab and device volume.
+- If startup reports a JSON error, stop the server, back up the file and restore a valid JSON array before restarting.
