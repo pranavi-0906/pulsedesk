@@ -1,11 +1,15 @@
 import { $, icon, ticket, connect } from './common.js';
 
+const soundButton = $('#sound');
+const hint = $('#audio-hint');
 let audio,
-  sound = false,
+  sound = true,
   ready = false,
   lastCall;
+
 function chime() {
-  if (!sound) return;
+  // A suspended context would replay every missed chime at the first interaction.
+  if (!sound || audio?.state !== 'running') return;
   for (const [offset, frequency] of [
     [0, 660],
     [0.22, 880],
@@ -23,18 +27,37 @@ function chime() {
   }
 }
 
-$('#sound').onclick = async () => {
-  try {
-    audio ??= new AudioContext();
-    await audio.resume();
+function updateHint() {
+  hint.hidden = !sound || audio.state === 'running';
+}
+
+function resumeAudio() {
+  if (sound && audio.state !== 'running') audio.resume().catch(updateHint);
+}
+
+try {
+  audio = new AudioContext();
+  audio.onstatechange = updateHint;
+  updateHint();
+  // Some browsers leave resume() pending until the user interacts with the display.
+  // Never wait for it before connecting the queue.
+  resumeAudio();
+  document.addEventListener('click', resumeAudio);
+  document.addEventListener('keydown', resumeAudio);
+  soundButton.onclick = () => {
     sound = !sound;
-    $('#sound').setAttribute('aria-pressed', sound);
-    $('#sound').replaceChildren(icon(sound ? 'speaker' : 'mute'), sound ? 'Sound on' : 'Enable sound');
-    chime();
-  } catch {
-    $('#sound').textContent = 'Sound unavailable';
-  }
-};
+    soundButton.setAttribute('aria-pressed', sound);
+    soundButton.title = sound ? 'Mute notifications' : 'Unmute notifications';
+    soundButton.replaceChildren(icon(sound ? 'speaker' : 'mute'), sound ? 'Sound on' : 'Sound off');
+    updateHint();
+  };
+} catch {
+  sound = false;
+  hint.hidden = true;
+  soundButton.disabled = true;
+  soundButton.setAttribute('aria-pressed', 'false');
+  soundButton.title = soundButton.textContent = 'Sound unavailable';
+}
 
 $('#fullscreen').hidden = !document.fullscreenEnabled;
 $('#fullscreen').onclick = () =>

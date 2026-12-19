@@ -738,8 +738,13 @@ li:first-child {
 }
 .bottom {
   grid-column: 1/-1;
+  flex-wrap: wrap;
   color: var(--muted);
   font-size: 18px;
+}
+#audio-hint {
+  font-size: 14px;
+  font-weight: 550;
 }
 #fullscreen {
   padding: 8px 11px;
