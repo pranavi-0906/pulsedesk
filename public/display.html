@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/app.css" />
     <script type="module" src="/display.js"></script>
   </head>
-  <body class="display">
+  <body class="display locked">
     <header>
       <div class="wrap bar">
         <div class="brand"><img src="/mark.svg" alt="" />PulseDesk</div>
@@ -31,11 +31,13 @@
       </section>
       <div class="bottom">
         <span id="date"></span>
-        <span id="audio-hint" role="status" hidden>Tap the screen to allow audio</span>
+        <span id="audio-hint" role="status" hidden>Tap Test sound to allow alerts</span>
         <div class="controls">
           <button id="sound" aria-pressed="true" aria-label="Notification sound" title="Mute notifications">
             <i data-icon="speaker"></i>Sound on
           </button>
+          <button id="test-sound">Test sound</button>
+          <button id="logout" hidden>Sign out</button>
           <button id="fullscreen" aria-label="Enter full screen" title="Full screen">
             <i data-icon="expand"></i>
           </button>

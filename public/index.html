@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/app.css" />
     <script type="module" src="/desk.js"></script>
   </head>
-  <body>
+  <body class="locked">
     <header>
       <div class="wrap bar">
         <div class="brand"><img src="/mark.svg" alt="" />PulseDesk</div>
@@ -19,6 +19,7 @@
           ></a>
         </nav>
         <div class="live" role="status">Connecting</div>
+        <button id="logout" hidden>Sign out</button>
       </div>
     </header>
     <main class="wrap">
@@ -33,6 +34,12 @@
           </button>
           <button class="primary" id="register"><i data-icon="plus"></i>Register patient</button>
         </div>
+      </div>
+      <div id="previous" hidden><span></span><button>Import appointments</button></div>
+      <div class="audio-bar">
+        <span id="audio-hint" role="status" hidden>Tap Test sound to allow alerts</span>
+        <button id="sound" aria-pressed="true" aria-label="Notification sound"><i data-icon="speaker"></i>Sound on</button>
+        <button id="test-sound">Test sound</button>
       </div>
       <section class="summary" aria-label="Queue summary">
         <div class="serving banner">

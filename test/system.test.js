@@ -7,14 +7,23 @@ import { once } from 'node:events';
 import WebSocket from 'ws';
 import { createApp } from '../server.js';
 
+import { makeAccount } from '../auth.js';
+const config = makeAccount('staff', 'test-only');
 async function setup(t) {
   const dir = await mkdtemp(join(tmpdir(), 'pulse-test-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   async function start() {
-    const app = await createApp(dir);
+    const app = await createApp(dir, config);
     app.listen(0, '127.0.0.1');
     await once(app, 'listening');
     const url = 'http://127.0.0.1:' + app.address().port;
+    const login = await fetch(url + '/api/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', username: 'staff', password: 'test-only' }),
+    });
+    assert.equal(login.status, 200);
+    const cookie = login.headers.get('set-cookie').split(';')[0];
     const screens = [];
     t.after(() => {
       screens.forEach((screen) => screen.terminate());
@@ -23,7 +32,7 @@ async function setup(t) {
     async function request(method = 'GET', data, id, expected = 200) {
       const res = await fetch(url + '/api/appointments' + (id ? '/' + id : ''), {
         method,
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', cookie },
         body: JSON.stringify(data),
       });
       const body = await res.json();
@@ -31,7 +40,9 @@ async function setup(t) {
       return body;
     }
     function screen() {
-      const socket = new WebSocket(url.replace('http:', 'ws:') + '/live/display');
+      const socket = new WebSocket(url.replace('http:', 'ws:') + '/live/display', {
+        headers: { cookie },
+      });
       screens.push(socket);
       return async () => JSON.parse((await once(socket, 'message'))[0]);
     }
@@ -72,6 +83,7 @@ test('invalid input, unknown IDs, status rules and private files', async (t) => 
   await request('PATCH', { status: 'Unknown' }, a.id, 409);
   await request('DELETE', undefined, '1234', 404);
   assert.equal((await fetch(url + '/data/appointments.json')).status, 404);
+  assert.equal((await fetch(url + '/api/appointments')).status, 401);
   assert.equal(
     (await fetch(url + '/api/appointments', { headers: { Origin: 'https://example.org' } })).status,
     403

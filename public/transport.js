@@ -8,14 +8,16 @@ export function connect(view, render) {
   function start() {
     const url = new URL('/live/' + view, location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = new WebSocket(url);
+    const protocol = view === 'display' && location.hash ? ['room-' + location.hash.slice(1)] : [];
+    const socket = new WebSocket(url, protocol);
     bindWs(socket, bindings, {
       refresh(data) {
         live.textContent = 'Live';
         live.classList.add('online');
         render(data);
       },
-      retry() {
+      retry(event) {
+        if (event.code === 4001) return location.reload();
         live.textContent = 'Reconnecting';
         live.classList.remove('online');
         setTimeout(start, 1600);

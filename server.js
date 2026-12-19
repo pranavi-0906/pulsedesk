@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+import { account, authorize, authenticate, makeAccount, session } from './auth.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -11,6 +13,9 @@ const files = new Map([
   ...[
     'app.css',
     'common.js',
+    'sound.js',
+    'chime.wav',
+    'login.js',
     'transport.js',
     'desk.js',
     'display.js',
@@ -25,6 +30,7 @@ const mime = {
   js: 'text/javascript',
   css: 'text/css',
   svg: 'image/svg+xml',
+  wav: 'audio/wav',
   woff2: 'font/woff2',
 };
 
@@ -51,7 +57,17 @@ function sameHost(req) {
   }
 }
 
-export async function createApp(dataRoot = new URL('./data/', import.meta.url)) {
+function localAccount() {
+  if (process.env.PULSE_AUTH) return account();
+  const password = randomBytes(12).toString('base64url');
+  console.log('Local username: clinic\nLocal password: ' + password);
+  return makeAccount('clinic', password);
+}
+
+export async function createApp(
+  dataRoot = new URL('./data/', import.meta.url),
+  config = localAccount()
+) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024 });
   function send(client, rows) {
     if (client.readyState !== WebSocket.OPEN) return;
@@ -79,6 +95,18 @@ export async function createApp(dataRoot = new URL('./data/', import.meta.url)) 
         return res.end(content);
       }
       if (!sameHost(req)) throw new RequestError(403, 'Origin rejected.');
+      if (path === '/api/session' && req.method === 'POST') {
+        const input = await parseBody(req);
+        const result = await authenticate(req, res, input, config, false);
+        if (input.action === 'logout') {
+          const current = session(req, config);
+          for (const client of sockets.clients)
+            if (current && client.identity.nonce === current.nonce) client.close(4001);
+        }
+        return json(200, result);
+      }
+      if (path.startsWith('/api/'))
+        authorize(req, config, path === '/api/display' ? 'display' : 'desk', req.headers['x-queue-key']);
       if (req.method === 'GET' && path === '/api/display')
         return json(200, forDisplay(queue.snapshot()));
       const match = path.match(/^\/api\/appointments(?:\/([a-f0-9-]+))?$/);
@@ -105,8 +133,21 @@ export async function createApp(dataRoot = new URL('./data/', import.meta.url)) 
 
   server.on('upgrade', (req, socket, head) => {
     if (!sameHost(req) || !['/live/desk', '/live/display'].includes(req.url)) return socket.destroy();
+    const display = req.url === '/live/display';
+    let identity;
+    try {
+      const key = req.headers['sec-websocket-protocol']?.replace(/^room-/, '');
+      identity = authorize(req, config, display ? 'display' : 'desk', key);
+    } catch {
+      return socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
+    }
     sockets.handleUpgrade(req, socket, head, (client) => {
-      client.display = req.url === '/live/display';
+      client.display = display;
+      client.identity = identity;
+      if (identity.expires) {
+        const expiry = setTimeout(() => client.close(4001), Math.max(0, identity.expires - Date.now()));
+        client.once('close', () => clearTimeout(expiry));
+      }
       client.on('error', () => client.terminate());
       client.on('pong', () => {
         client.alive = true;

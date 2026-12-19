@@ -45,4 +45,21 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-export { connect, change } from './transport.js';
+import { signIn } from './login.js';
+import { initSound } from './sound.js';
+import { connect as subscribe } from './transport.js';
+export { change } from './transport.js';
+
+export async function connect(view, render) {
+  const chime = initSound(icon);
+  await signIn(view);
+  let ready = false;
+  let lastCall;
+  subscribe(view, (data) => {
+    const current = view === 'desk' ? data.rows.find((row) => row.status === 'Called') : data.current;
+    if (ready && current?.callId && current.callId !== lastCall) chime();
+    ready = true;
+    lastCall = current?.callId;
+    render(data);
+  });
+}
