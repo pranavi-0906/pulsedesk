@@ -44,29 +44,4 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-import { bindWs } from './vendor/ws-bindings.js';
-export function connect(view, render) {
-  const live = $('.live');
-  const bindings = [
-    { event: 'message', type: 'state', action: 'refresh' },
-    { event: 'close', action: 'retry' },
-  ];
-  function start() {
-    const url = new URL('/live/' + view, location.href);
-    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = new WebSocket(url);
-    bindWs(socket, bindings, {
-      refresh(data) {
-        live.textContent = 'Live';
-        live.classList.add('online');
-        render(data);
-      },
-      retry() {
-        live.textContent = 'Reconnecting';
-        live.classList.remove('online');
-        setTimeout(start, 1600);
-      },
-    });
-  }
-  start();
-}
+export { connect, change } from './transport.js';

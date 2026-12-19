@@ -991,3 +991,10 @@ li:first-child {
     font-size: 12px;
   }
 }
+.demo-note {
+  padding: 8px 4%;
+  text-align: center;
+  font-size: 13px;
+  color: #275e5b;
+  background: #e3f7f2;
+}

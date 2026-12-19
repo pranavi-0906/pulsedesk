@@ -11,6 +11,7 @@ const files = new Map([
   ...[
     'app.css',
     'common.js',
+    'transport.js',
     'desk.js',
     'display.js',
     'vendor/ws-bindings.js',

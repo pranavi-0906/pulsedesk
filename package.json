@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node server.js",
     "test": "node --test"
   },
   "dependencies": {
+    "@vercel/blob": "3.0.0",
     "json-file-operations-store": "3.0.0",
     "ws": "8.23.4"
   }

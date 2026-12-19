@@ -1,4 +1,4 @@
-import { $, icon, ticket, time, connect } from './common.js';
+import { $, icon, ticket, time, connect, change } from './common.js';
 
 let rows = [],
   filter = 'All',
@@ -25,11 +25,7 @@ async function save(method, row, body, message) {
   busy = true;
   $('#save').disabled = true;
   try {
-    const response = await fetch('/api/appointments' + (row ? '/' + row.id : ''), {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const response = await change(method, row?.id, body);
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     $('#editor').close();

@@ -3,3 +3,6 @@ data/*.json
 .env*
 *.log
 .DS_Store
+.vercel/
+dist/
+.vercel
